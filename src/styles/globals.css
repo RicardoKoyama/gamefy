@@ -1,0 +1,164 @@
+/* Tailwind v4 – sem config */
+@import "tailwindcss";
+
+/* (opcional) se tiver instalado: npm i -D tailwindcss-animate
+   se der erro, comente essa linha */
+@plugin "tailwindcss-animate";
+
+/* dark mode por .dark ou [data-theme="dark"] */
+@custom-variant dark (&:where(.dark,[data-theme="dark"]));
+
+/* ============= TOKENS (shadcn style) ============= */
+/* =========================================================
+   Base tokens (tema claro padrão)
+   Azul = primário
+========================================================= */
+:root {
+  --background: 210 20% 99%;
+  --foreground: 222 24% 10%;
+
+  --card: 0 0% 100%;
+  --card-foreground: 222 24% 10%;
+
+  --popover: 0 0% 100%;
+  --popover-foreground: 222 24% 10%;
+
+  /* Azul principal */
+  --primary: 217 90% 56%;        /* azul vibrante */
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 217 90% 96%;
+  --primary-ring: 217 90% 64%;
+
+  /* Secundário (cinza azulado) */
+  --secondary: 220 18% 96%;
+  --secondary-foreground: 222 22% 16%;
+
+  /* Acento (roxo claro para contrastar com azul) */
+  --accent: 265 80% 60%;
+  --accent-foreground: 0 0% 100%;
+  --accent-soft: 265 80% 96%;
+
+  /* Estados */
+  --success: 150 55% 40%;
+  --success-foreground: 0 0% 100%;
+  --warning: 38 95% 50%;
+  --warning-foreground: 28 80% 12%;
+  --destructive: 354 80% 48%;
+  --destructive-foreground: 0 0% 100%;
+
+  /* Neutros */
+  --muted: 220 20% 95%;
+  --muted-foreground: 220 10% 40%;
+
+  --border: 220 18% 88%;
+  --input: 220 18% 88%;
+  --ring: 217 90% 56%;
+
+  --radius: 0.75rem;
+}
+
+/* =========================================================
+   Tema escuro (conforto visual, azul destacado)
+========================================================= */
+[data-theme="dark"] {
+  --background: 222 50% 6%;
+  --foreground: 210 20% 96%;
+
+  --card: 222 48% 7.5%;
+  --card-foreground: 210 20% 96%;
+
+  --popover: 222 50% 7%;
+  --popover-foreground: 210 20% 96%;
+
+  --primary: 217 90% 60%;
+  --primary-foreground: 0 0% 100%;
+  --primary-soft: 217 60% 18%;
+  --primary-ring: 217 90% 66%;
+
+  --secondary: 220 22% 18%;
+  --secondary-foreground: 210 20% 92%;
+
+  --accent: 265 80% 65%;
+  --accent-foreground: 0 0% 100%;
+  --accent-soft: 265 40% 22%;
+
+  --success: 150 55% 46%;
+  --warning: 38 95% 56%;
+  --destructive: 354 78% 54%;
+
+  --muted: 220 14% 18%;
+  --muted-foreground: 210 12% 70%;
+
+  --border: 220 14% 22%;
+  --input: 220 14% 22%;
+  --ring: 217 90% 64%;
+}
+
+/* =========================================================
+   Tema “JLF azul” (identidade: azul + dourado sutil)
+========================================================= */
+[data-theme="jlf"] {
+  --primary: 217 95% 54%;        /* azul mais vivo */
+  --primary-foreground: 0 0% 100%;
+  --accent: 45 95% 52%;          /* dourado elegante */
+  --accent-foreground: 28 80% 12%;
+
+  --border: 220 20% 86%;
+  --input: 220 20% 86%;
+
+  /* charts: azul dominante, dourado, verde, roxo, coral */
+  --chart-1: 217 95% 54%;
+  --chart-2: 45 95% 52%;
+  --chart-3: 150 55% 40%;
+  --chart-4: 265 80% 60%;
+  --chart-5: 12 80% 55%;
+}
+
+
+/* ============= MAPA DE CORES (cria bg-background etc.) ============= */
+@theme {
+  --color-background: hsl(var(--background));
+  --color-foreground: hsl(var(--foreground));
+  --color-card: hsl(var(--card));
+  --color-card-foreground: hsl(var(--card-foreground));
+  --color-popover: hsl(var(--popover));
+  --color-popover-foreground: hsl(var(--popover-foreground));
+  --color-primary: hsl(var(--primary));
+  --color-primary-foreground: hsl(var(--primary-foreground));
+  --color-secondary: hsl(var(--secondary));
+  --color-secondary-foreground: hsl(var(--secondary-foreground));
+  --color-muted: hsl(var(--muted));
+  --color-muted-foreground: hsl(var(--muted-foreground));
+  --color-accent: hsl(var(--accent));
+  --color-accent-foreground: hsl(var(--accent-foreground));
+  --color-destructive: hsl(var(--destructive));
+  --color-destructive-foreground: hsl(var(--destructive-foreground));
+  --color-border: hsl(var(--border));
+  --color-input: hsl(var(--input));
+  --color-ring: hsl(var(--ring));
+  --radius: var(--radius);
+}
+
+/* ============= BASE ============= */
+@layer base {
+  * { border-color: hsl(var(--border)); }
+  html, body, #root { height: 100%; }
+  body { background: hsl(var(--background)); color: hsl(var(--foreground)); }
+}
+
+/* ============= UTILS EXTRAS (opcional) ============= */
+@layer utilities {
+  .medal-glow {
+    box-shadow:
+      0 0 0 2px hsl(var(--card)),
+      0 8px 24px hsla(24, 90%, 50%, 0.25),
+      0 2px 6px hsla(24, 90%, 50%, 0.2);
+  }
+  @keyframes shine { 0%{background-position:-200% 0}100%{background-position:200% 0} }
+  .medal-shine {
+    background-image: linear-gradient(90deg, transparent 0%, hsla(0,0%,100%,.25) 20%, transparent 40%);
+    background-size: 200% 100%;
+    animation: shine 1.8s linear infinite;
+    mask-image: radial-gradient(ellipse at center, black 60%, transparent 75%);
+  }
+}
