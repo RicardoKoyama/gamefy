@@ -10,6 +10,7 @@ const items = [
   { key: "admin-ranks", label: "Rankings",    path: "/admin/rankings" },
   { key: "admin-comms", label: "Comunicados", path: "/admin/comunicados" },
   { key: "admin-users", label: "Usuários",    path: "/admin/usuarios" },
+  { key: "admin-groups", label: "Grupos",    path: "/admin/grupos" },
 ];
 
 export function AdminSidebar() {

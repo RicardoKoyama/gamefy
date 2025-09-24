@@ -43,8 +43,6 @@ export function AdminCampaignEditPage() {
     showButton: q.data.showButton,
     usersGoals: q.data.usersGoals,
     groupsGoals: q.data.groupsGoals,
-    usersParticipants: q.data.usersParticipants ?? [],
-    groupsParticipants: q.data.groupsParticipants ?? [],
   };
 
   return (

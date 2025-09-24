@@ -14,9 +14,6 @@ export interface CampaignPayload {
   groupsPermission: string[];
   usersPermission: string[];
 
-  usersParticipants: string[];
-  groupsParticipants: string[];
-
   showTotal: boolean;
   showButton: boolean;
   usersGoals: { user: string; goal: number }[];   
@@ -58,8 +55,6 @@ let MOCK_DB: CampaignPayload[] = [
       { user: "u2", goal: 80000 },
     ],
     groupsGoals: [{ group: "g1", goal: 150000 }],
-    usersParticipants: ["u1","u2"],
-    groupsParticipants: ["g1"],
   },
   {
     id: "c2",
@@ -78,8 +73,6 @@ let MOCK_DB: CampaignPayload[] = [
     showButton: true,
     usersGoals: [],
     groupsGoals: [{ group: "g3", goal: 500 }],
-    usersParticipants: [],
-    groupsParticipants: ["g3"],
   },
 ];
 

@@ -29,9 +29,6 @@ const baseSchema = z.object({
   showTotal: z.boolean().default(false),
   showButton: z.boolean().default(true),
 
-  usersParticipants: z.array(z.string()).default([]),
-  groupsParticipants: z.array(z.string()).default([]),
-
   usersGoals: z.array(z.object({
     user: z.string().min(1, "ID do usuário obrigatório"),
     goal: z.number().min(0, "Meta inválida"),
@@ -70,31 +67,64 @@ function SwitchRow({
 }
 
 function MultiSelect({
-  id, label, options, value, onChange, placeholder
+  id,
+  label,
+  options,
+  value,
+  onChange,
+  placeholder,
+  allLabel = "Todos",
+  allValue = "*",
 }: {
-  id: string; label: string; options: { value: string; label: string }[];
-  value: string[]; onChange: (v: string[]) => void; placeholder?: string;
+  id: string;
+  label: string;
+  options: { value: string; label: string }[];
+  value: string[];
+  onChange: (v: string[]) => void;
+  placeholder?: string;
+  allLabel?: string;  // rótulo do "Todos ..."
+  allValue?: string;  // valor sentinela (usa "*" no JSON)
 }) {
+  // normaliza o array recebido (garante exclusividade de "*")
+  const normalized = value.includes(allValue) ? [allValue] : value;
+
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id}>{label}</Label>
       <select
         id={id}
         multiple
-        className="min-h-[120px] w-full rounded-md border bg-background p-2 text-sm"
-        value={value}
+        className="min-h-[140px] w-full rounded-md border bg-background p-2 text-sm"
+        value={normalized}
         onChange={(e) => {
-          const arr = Array.from(e.target.selectedOptions).map(o => o.value);
-          onChange(arr);
+          const sel = Array.from(e.target.selectedOptions).map((o) => o.value);
+          // se escolheu o "Todos", ele domina sozinho
+          if (sel.includes(allValue)) {
+            onChange([allValue]);
+          } else {
+            // remove "*" caso tenha vindo de um estado anterior
+            onChange(sel.filter((v) => v !== allValue));
+          }
         }}
       >
-        {options.length === 0 && <option disabled>{placeholder || "Sem opções"}</option>}
-        {options.map(opt => (
-          <option key={opt.value} value={opt.value}>{opt.label}</option>
-        ))}
+        {/* Opção "Todos" sempre no topo */}
+        <option value={allValue}>{allLabel}</option>
+
+        {/* Divider visual opcional (não selecionável) */}
+        <option disabled>──────────</option>
+
+        {options.length === 0 ? (
+          <option disabled>{placeholder || "Sem opções"}</option>
+        ) : (
+          options.map((opt) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))
+        )}
       </select>
       <p className="text-xs text-muted-foreground">
-        Segure Ctrl/Cmd para selecionar múltiplos.
+        Segure Ctrl/Cmd para seleção múltipla. Escolher “{allLabel}” ignora as demais opções.
       </p>
     </div>
   );
@@ -148,22 +178,20 @@ export function CampaignCreateForm({
   const methods = useForm<FormValues>({
     resolver: zodResolver(baseSchema),
     defaultValues: {
-      name: initialData?.name ?? "",
-      description: initialData?.description ?? "",
-      imageUrl: initialData?.imageUrl ?? "",
-      type: (initialData?.type as any) ?? "financeira",
-      startDate: initialData?.startDate ?? "",
-      endDate: initialData?.endDate ?? "",
-      recurrent: initialData?.recurrent ?? false,
-      autoApprover: initialData?.autoApprover ?? false,
-      groupsPermission: initialData?.groupsPermission ?? [],
-      usersPermission: initialData?.usersPermission ?? [],
-      showTotal: initialData?.showTotal ?? true,
-      showButton: initialData?.showButton ?? true,
-      usersGoals: initialData?.usersGoals ?? [],
-      groupsGoals: initialData?.groupsGoals ?? [],
-      usersParticipants: initialData?.usersParticipants ?? [],
-      groupsParticipants: initialData?.groupsParticipants ?? [],
+      name: "",
+      description: "",
+      imageUrl: "",
+      type: "financeira",
+      startDate: "",
+      endDate: "",
+      recurrent: false,
+      autoApprover: false,
+      groupsPermission: [],
+      usersPermission: [],
+      showTotal: true,
+      showButton: true,
+      usersGoals: [],
+      groupsGoals: [],
     },
     mode: "onChange",
   });
@@ -207,15 +235,13 @@ export function CampaignCreateForm({
       groupsPermission: values.groupsPermission,
       usersPermission: values.usersPermission,
 
-      usersParticipants: values.usersParticipants,
-      groupsParticipants: values.groupsParticipants,
-
       showTotal: values.showTotal,
       showButton: values.showButton,
 
       usersGoals: (values.usersGoals ?? []).map(g => ({ user: g.user, goal: +g.goal })),
       groupsGoals: (values.groupsGoals ?? []).map(g => ({ group: g.group, goal: +g.goal })),
     };
+
 
     if (onSubmitPayload) {
       return void onSubmitPayload(payload);
@@ -381,7 +407,10 @@ export function CampaignCreateForm({
               value={watch("groupsPermission")}
               onChange={(arr) => setValue("groupsPermission", arr, { shouldDirty: true })}
               placeholder="Sem grupos"
+              allLabel="Todos os grupos"
+              allValue="*"
             />
+
             <MultiSelect
               id="usersPermission"
               label="Usuários permitidos"
@@ -389,43 +418,26 @@ export function CampaignCreateForm({
               value={watch("usersPermission")}
               onChange={(arr) => setValue("usersPermission", arr, { shouldDirty: true })}
               placeholder="Sem usuários"
+              allLabel="Todos os usuários"
+              allValue="*"
             />
+            {(watch("usersPermission") || []).includes("*") ? (
+              <div className="text-xs text-emerald-600">Todos os usuários terão acesso.</div>
+            ) : (
+              <div className="text-xs text-muted-foreground">
+                {watch("usersPermission")?.length || 0} usuário(s) selecionado(s).
+              </div>
+            )}
           </div>
         </Card>
-
-        <Card className="p-4">
-          <div className="grid gap-4 md:grid-cols-2">
-            <MultiSelect
-              id="groupsParticipants"
-              label="Grupos participantes"
-              options={groupsOpts}
-              value={watch("groupsParticipants")}
-              onChange={(arr) => setValue("groupsParticipants", arr, { shouldDirty: true })}
-              placeholder="Sem grupos"
-            />
-            <MultiSelect
-              id="usersParticipants"
-              label="Usuários participantes"
-              options={usersOpts}
-              value={watch("usersParticipants")}
-              onChange={(arr) => setValue("usersParticipants", arr, { shouldDirty: true })}
-              placeholder="Sem usuários"
-            />
-          </div>
-          <p className="mt-2 text-xs text-muted-foreground">
-            Você pode cadastrar a campanha sem metas agora — as metas podem ser definidas depois.
-          </p>
-        </Card>
-
 
         {/* Metas */}
         <Card className="p-4 space-y-4">
           <div>
             <h3 className="text-lg font-semibold">Metas</h3>
             <p className="text-sm text-muted-foreground">
-              {isMoney
-                ? "Defina metas financeiras (R$) por usuário e/ou por grupo."
-                : "Defina metas numéricas (quantidade) por usuário e/ou por grupo."}
+              Você pode criar a campanha sem metas agora. Se metas forem definidas,
+              quem tiver meta (e permissão) será considerado participante pela plataforma.
             </p>
           </div>
           <Separator />
